@@ -1,0 +1,16 @@
+{
+  "name": "vortexzen-promptvault",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VortexZen Prompt Vault Generator (frontend + backend) \u2013 generate mega-prompts, save vault, export to PDF.",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "NODE_ENV=production node server/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "pdfkit": "^0.15.0"
+  }
+}
