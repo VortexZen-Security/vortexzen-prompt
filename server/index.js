@@ -1,9 +1,25 @@
 import express from "express";
+import pkg from "pg";
 
+const { Pool } = pkg;
+
+// ================================
+// Database (Railway Postgres)
+// ================================
+const pool = new Pool({
+connectionString: process.env.DATABASE_URL,
+ssl: { rejectUnauthorized: false },
+});
+
+// ================================
+// App Setup
+// ================================
 const app = express();
 app.use(express.json());
 
-// Root route (so Railway + humans see it's live)
+// ================================
+// Root Route (shows backend is live)
+// ================================
 app.get("/", (req, res) => {
 res.send(`
 <html>
@@ -23,25 +39,27 @@ height: 100vh;
 text-align: center;
 }
 h1 {
-font-size: 2.2rem;
+font-size: 2.5rem;
 margin-bottom: 0.5rem;
 }
 p {
-opacity: 0.8;
+opacity: 0.7;
 }
 </style>
 </head>
 <body>
 <div class="box">
-<h1>VortexZen Backend</h1>
-<p>Status: Online • Railway Production</p>
+<h1>VortexZen Backend Live</h1>
+<p>Infrastructure online</p>
 </div>
 </body>
 </html>
 `);
 });
 
-// Health check (for frontend + monitoring)
+// ================================
+// Health Check
+// ================================
 app.get("/api/health", (req, res) => {
 res.json({
 ok: true,
@@ -50,7 +68,30 @@ status: "alive",
 });
 });
 
+// ================================
+// Database Test Route
+// ================================
+app.get("/api/db-test", async (req, res) => {
+try {
+const result = await pool.query("SELECT NOW()");
+res.json({
+ok: true,
+database: "connected",
+time: result.rows[0],
+});
+} catch (err) {
+res.status(500).json({
+ok: false,
+error: err.message,
+});
+}
+});
+
+// ================================
+// Server Start
+// ================================
 const PORT = process.env.PORT || 8787;
+
 app.listen(PORT, () => {
 console.log(`🚀 VortexZen backend running on port ${PORT}`);
 });
